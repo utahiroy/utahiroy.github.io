@@ -1,0 +1,34 @@
+---
+/** サステナビリティのデータを1つにつなぐ考え方を、積み重なる層で見せる図。layersは上から順 */
+interface Props { layers: string[]; title: string }
+const { layers, title } = Astro.props;
+const W = 170, H = 98, T = 26, GAP = 74, CX = 190;
+const tones = [
+  ["#95a37f", "#5f6e4f", "#7a8b66"],
+  ["#d1d7c7", "#95a37f", "#b3bda3"],
+  ["#7a8b66", "#3d4636", "#4a5640"],
+  ["#e8ebe3", "#b3bda3", "#d1d7c7"],
+];
+const n = layers.length;
+const slabs = layers.map((label, i) => ({ label, i, y: 20 + i * GAP, order: n - 1 - i })).reverse();
+const height = 20 + (n - 1) * GAP + H * 2 + T + 20;
+---
+
+<svg class="stack block h-auto w-full" viewBox={`0 0 620 ${height}`} role="img" aria-label={title}>
+  {
+    slabs.map(({ label, i, y, order }) => {
+      const [top, left, right] = tones[i % tones.length];
+      return (
+        <>
+          <g class="slab" style={`--n:${order}`}>
+            <polygon fill={left} points={`${CX - W},${y + H} ${CX},${y + 2 * H} ${CX},${y + 2 * H + T} ${CX - W},${y + H + T}`} />
+            <polygon fill={right} points={`${CX + W},${y + H} ${CX},${y + 2 * H} ${CX},${y + 2 * H + T} ${CX + W},${y + H + T}`} />
+            <polygon fill={top} points={`${CX},${y} ${CX + W},${y + H} ${CX},${y + 2 * H} ${CX - W},${y + H}`} />
+          </g>
+          <path class="stack-line" style={`--n:${order}`} pathLength="1" fill="none" stroke="#737373" stroke-width="1.2" d={`M${CX + W + 4},${y + H + T / 2} H${CX + W + 58}`} />
+          <text class="stack-label" style={`--n:${order}`} x={CX + W + 70} y={y + H + T / 2 + 7} font-weight="600" fill="#262626">{label}</text>
+        </>
+      );
+    })
+  }
+</svg>

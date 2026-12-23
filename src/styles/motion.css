@@ -1,0 +1,197 @@
+/*
+  動きの部品。
+  html[data-motion='full']：すべての動き。
+  html[data-motion='calm']：OSの「視差効果を減らす」がオンのとき。移動させず、濃さの変化だけにする。
+  data-motionが無い（JSが動かない）ときは、最初から全部見える。
+*/
+:root {
+  --ease-move: cubic-bezier(0.47, 0.16, 0.24, 1);
+  --ease-fade: cubic-bezier(0.26, 0.06, 0, 1);
+  --ease-soft: cubic-bezier(0.18, 0.06, 0.23, 1);
+  --ease-out: cubic-bezier(0.19, 0.8, 0.22, 1);
+}
+
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+main p:not(.sp), main li span { text-wrap: pretty; line-break: strict; }
+.sp, main h1, main h2, main h3, main dd, main figcaption span { text-wrap: balance; line-break: strict; word-break: auto-phrase; }
+
+/* 1. 見出し：1文字ずつ、奥に倒れた状態から起きる。前の文字が動いているうちに次が動き出し、波のようにつながる */
+.sp-word { display: inline-block; white-space: nowrap; }
+.sp-out { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.sp-in { display: inline-block; }
+.sp .sr-only { -webkit-user-select: none; user-select: none; }
+html[data-motion] .sp:not(.is-view) .sp-in { opacity: 0; }
+html[data-motion='full'] .sp:not(.is-view) .sp-in { transform: perspective(900px) translateY(75%) rotateX(-80deg); }
+html[data-motion] .sp.is-view .sp-in {
+  transform: perspective(900px) translateY(0) rotateX(0);
+  transition: transform 1.4s var(--ease-out) var(--d), opacity 0.9s var(--ease-fade) var(--d);
+}
+html[data-motion='calm'] .sp.is-view .sp-in { transition-delay: 0s; }
+
+/* 2. 区画：下から現れる */
+html[data-motion] .up:not(.is-view) { opacity: 0; }
+html[data-motion='full'] .up:not(.is-view) { transform: translateY(44px); }
+html[data-motion] .up.is-view {
+  transition: opacity 0.9s var(--ease-fade) var(--d, 0s), transform 1.3s var(--ease-out) var(--d, 0s);
+}
+
+/*
+  3. 30度の軸に沿って動く写真。
+  マウスの端末はmotion.tsが位置を入れる。
+  タッチの端末は、下の@supportsでスクロールに直接つなぐ（ブラウザが動かすので、JSの処理を待たない）。
+  animationの一括指定は使わない。ビルドの圧縮がanimation-timelineを一括指定にまとめ、無効な書き方になる。
+*/
+.diag { will-change: transform; }
+@supports (animation-timeline: view()) {
+  @media (hover: none), (max-width: 767px) {
+    html[data-motion='full'] [data-diag-host] { view-timeline: --diag block; }
+    html[data-motion='full'] .diag {
+      --x: 34.6vw; --y: 20vw;
+      animation-name: diag; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --diag;
+    }
+    html[data-motion='full'] .diag[data-dir$='Left'] { --x: -34.6vw; }
+    html[data-motion='full'] .diag[data-dir^='upper'] { --y: -20vw; }
+    html[data-motion='full'] .wall-view { view-timeline: --wall block; }
+    html[data-motion='full'] .wall-col { --m: -12vw; animation-name: wall; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --wall; }
+    html[data-motion='full'] .wall-col:nth-child(even) { --m: 12vw; }
+  }
+}
+@keyframes diag {
+  0% { transform: translate3d(var(--x), var(--y), 0); animation-timing-function: cubic-bezier(0.33, 0, 0.3, 1); }
+  50% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.7, 0, 0.67, 1); }
+  100% { transform: translate3d(calc(var(--x) * -1), calc(var(--y) * -1), 0); }
+}
+@keyframes wall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, var(--m), 0); } }
+
+/* 4. 層の図：下の層から順に積み上がる */
+.stack g.slab { transform-box: fill-box; }
+html[data-motion] .stack:not(.is-view) g.slab { opacity: 0; }
+html[data-motion='full'] .stack:not(.is-view) g.slab { transform: translateY(-110px); }
+html[data-motion] .stack.is-view g.slab {
+  transition: opacity 0.8s var(--ease-fade) calc(var(--n) * 0.16s), transform 1.4s var(--ease-out) calc(var(--n) * 0.16s);
+}
+html[data-motion] .stack:not(.is-view) .stack-line { stroke-dashoffset: 1; }
+.stack-line { stroke-dasharray: 1; stroke-dashoffset: 0; }
+html[data-motion] .stack.is-view .stack-line { transition: stroke-dashoffset 0.9s var(--ease-out) calc(var(--n) * 0.16s + 0.6s); }
+html[data-motion] .stack:not(.is-view) .stack-label { opacity: 0; }
+html[data-motion] .stack.is-view .stack-label { transition: opacity 0.8s var(--ease-fade) calc(var(--n) * 0.16s + 0.8s); }
+
+.stack-label { font-size: 21px; }
+@media (max-width: 767px) { .stack-label { font-size: 30px; } }
+
+/* 5. 丸い矢印：触れると輪が一周する */
+.arrow-circle { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--size, 56px); height: var(--size, 56px); }
+.arrow-circle svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.arrow-circle .ac-back { fill: none; stroke: var(--color-neutral-300); stroke-width: 1.5; transform-origin: 50% 50%; transition: opacity 0.5s var(--ease-soft), transform 0.5s var(--ease-soft); }
+.arrow-circle .ac-front { fill: none; stroke: var(--color-sage-600); stroke-width: 1.5; stroke-dasharray: 0 1; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dasharray 0.7s var(--ease-move); }
+.arrow-circle .ac-arrow { width: 34%; height: 34%; position: static; stroke: var(--color-sage-600); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.5s var(--ease-move); }
+.on-dark .ac-back { stroke: rgba(255, 255, 255, 0.28); }
+.on-dark .ac-front, .on-dark .ac-arrow { stroke: #fff; }
+a:hover > .arrow-circle .ac-front, a:focus-visible > .arrow-circle .ac-front,
+a:hover .arrow-circle .ac-front, a:focus-visible .arrow-circle .ac-front { stroke-dasharray: 1 1; transition-duration: 0.3s; }
+a:hover .arrow-circle .ac-back { opacity: 0; transform: scale(1.08); }
+html[data-motion='full'] a:hover .arrow-circle .ac-arrow { transform: translateX(3px); }
+
+/* 6. 下線：左から伸び、離れると右へ抜ける */
+.line-hover {
+  background: linear-gradient(currentColor, currentColor) var(--p, 0) 100% / var(--w, 0) 2px no-repeat;
+  transition: background-size 0.5s var(--ease-move), background-position 0s 0.5s;
+}
+a:hover .line-hover, a:focus-visible .line-hover, a.line-hover:hover, a.line-hover:focus-visible {
+  --w: 100%; --p: 100%;
+  transition: background-size 0.3s var(--ease-move), background-position 0s 0.3s;
+}
+
+/* 7. 写真：触れると少し寄る */
+.zoom { overflow: hidden; }
+.zoom img { transform: scale(1.01); transition: transform 0.9s var(--ease-out); }
+html[data-motion='full'] a:hover .zoom img { transform: scale(1.05); }
+
+/* 8. 写真の壁：列ごとに逆へ動く（位置はmotion.tsが入れる） */
+.wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; overflow: clip; width: 108%; margin-left: -4%; }
+.wall-col { display: flex; flex-direction: column; gap: 20px; will-change: transform; }
+.wall-col:nth-child(even) { margin-top: -12vw; }
+.wall-item { aspect-ratio: 159 / 194; overflow: hidden; border-radius: 24px; }
+.wall-item img { width: 100%; height: 112%; object-fit: cover; }
+@media (max-width: 767px) {
+  .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .wall-col { gap: 10px; }
+  .wall-col:nth-child(n + 3) { display: none; }
+  .wall-item { border-radius: 14px; }
+}
+
+/* 9. 流れる帯（認定） */
+.flow { display: flex; width: max-content; animation: flow var(--t, 80s) linear infinite; }
+.flow.is-rev { animation-direction: reverse; }
+.flow > ul { display: flex; gap: 12px; padding-right: 12px; }
+.flow-wrap { overflow: hidden; }
+.flow-wrap:hover .flow, .flow-wrap:focus-within .flow, .flow-wrap.is-away .flow { animation-play-state: paused; }
+@keyframes flow { to { transform: translateX(-50%); } }
+html[data-motion='calm'] .flow, html:not([data-motion]) .flow { animation: none; }
+html[data-motion='calm'] .flow-wrap, html:not([data-motion]) .flow-wrap { overflow-x: auto; }
+html[data-motion='calm'] .flow > ul[aria-hidden], html:not([data-motion]) .flow > ul[aria-hidden] { display: none; }
+
+/* 10. 下へ進む合図 */
+.cue { position: absolute; left: clamp(18px, 3.5vw, 52px); bottom: 48px; width: 10px; height: 90px; }
+.cue i { position: absolute; left: 4.5px; top: 0; width: 1px; height: 66px; background: var(--color-neutral-900); opacity: 0.14; }
+.cue b { position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--color-neutral-900); }
+html[data-motion='full'] .cue i { transform-origin: 50% 0; animation: cue-line 2.6s var(--ease-move) infinite; }
+html[data-motion='full'] .cue b { animation: cue-dot 2.6s var(--ease-move) infinite; }
+html[data-motion='calm'] .cue b, html:not([data-motion]) .cue b { top: 80px; }
+@keyframes cue-line { 0%, 10% { transform: scaleY(0); } 80%, 100% { transform: scaleY(1); } }
+@keyframes cue-dot { 0% { opacity: 0.1; } 10% { opacity: 1; transform: scale(0); } 80% { opacity: 1; transform: translateY(80px) scale(1); } 100% { opacity: 0; transform: translateY(80px) scale(1); } }
+
+/* 11. ヘッダー：100px進むと小さなボタンに縮む。右の言語の切り替えは、読み進みの輪に入れ替わる */
+.hdr { position: fixed; inset: 0 0 auto; z-index: 50; pointer-events: none; }
+.hdr > * { pointer-events: auto; }
+.hdr-bar {
+  position: absolute; top: 14px; left: clamp(12px, 2.2vw, 32px); height: 52px; width: calc(100vw - 2 * clamp(12px, 2.2vw, 32px)); max-width: 640px;
+  display: flex; align-items: center; isolation: isolate; pointer-events: none;
+}
+.hdr-bar > * { pointer-events: auto; }
+/* 白い地は切り抜きの範囲だけを縮め、影は濃さだけを変える（幅を動かすと、毎コマ配置の計算が走って引っかかる） */
+.hdr-bar::before, .hdr-bar::after { content: ""; position: absolute; top: 0; left: 0; height: 100%; opacity: 0; pointer-events: none; }
+.hdr-bar::before { width: 100%; z-index: -1; background: rgba(255, 255, 255, 0.95); clip-path: inset(0 0 0 0 round 26px); transition: clip-path 0.9s var(--ease-out), opacity 0.5s var(--ease-fade); }
+.hdr-bar::after { width: 184px; z-index: -2; border-radius: 26px; box-shadow: 0 8px 40px rgba(20, 25, 15, 0.13); transition: opacity 0.4s var(--ease-fade); }
+.hdr.is-small .hdr-bar::before { opacity: 1; clip-path: inset(0 calc(100% - 184px) 0 0 round 26px); }
+.hdr.is-small .hdr-bar::after { opacity: 1; transition: opacity 0.7s var(--ease-fade) 0.25s; }
+.hdr-home { flex: none; padding: 0 18px 0 22px; font-weight: 600; letter-spacing: 0.02em; }
+.hdr-links { display: flex; gap: 4px; transition: opacity 0.5s var(--ease-soft) 0.4s, transform 0.3s var(--ease-move) 0.4s; }
+.hdr-links a { padding: 8px 10px; font-size: 0.82rem; color: var(--color-neutral-600); white-space: nowrap; }
+.hdr-links a[aria-current] { color: var(--color-sage-700); font-weight: 600; }
+.hdr-menu { white-space: nowrap; position: absolute; left: 96px; top: 0; height: 100%; padding: 0 22px 0 8px; font-size: 0.82rem; font-weight: 600; opacity: 0; visibility: hidden; cursor: pointer; transition: opacity 0.3s var(--ease-soft), visibility 0s 0.3s; }
+.hdr.is-small .hdr-links { opacity: 0; transform: translateX(-60px) scale(0.92); visibility: hidden; transition: opacity 0.3s var(--ease-soft), transform 0.5s var(--ease-move), visibility 0s 0.3s; }
+.hdr.is-small .hdr-menu { opacity: 1; visibility: visible; transition: opacity 0.3s var(--ease-soft) 0.2s; }
+.hdr-side { position: absolute; top: 14px; right: clamp(12px, 2.2vw, 32px); width: 104px; height: 52px; }
+.hdr-lang, .hdr-top { position: absolute; right: 0; top: 0; height: 52px; border-radius: 999px; transition: opacity 0.4s var(--ease-soft), transform 0.5s var(--ease-move), visibility 0s; }
+.hdr-lang { display: grid; place-items: center; padding: 0 22px; font-size: 0.82rem; font-weight: 600; color: #fff; background: var(--color-sage-700); box-shadow: 0 8px 40px rgba(20, 25, 15, 0.13); white-space: nowrap; }
+.hdr-top { width: 52px; padding: 0; background: #fff; box-shadow: 0 8px 40px rgba(20, 25, 15, 0.13); cursor: pointer; opacity: 0; visibility: hidden; transform: scale(0.8); }
+.hdr-top svg { display: block; width: 52px; height: 52px; }
+.hdr-top .ring { fill: none; stroke: var(--color-sage-600); stroke-width: 2; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.hdr-top .tip { fill: none; stroke: var(--color-sage-700); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hdr.is-small .hdr-lang { opacity: 0; visibility: hidden; transform: translateX(-24px) scale(0.82); transition: opacity 0.3s var(--ease-soft), transform 0.5s var(--ease-move), visibility 0s 0.3s; }
+.hdr.is-small .hdr-top { opacity: 1; visibility: visible; transform: none; }
+html[data-motion='calm'] .hdr *, html[data-motion='calm'] .hdr-bar::before, html[data-motion='calm'] .hdr-bar::after { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+
+/* 開いたメニュー */
+.sheet { position: fixed; inset: 0; z-index: 49; background: rgba(250, 250, 250, 0.97); display: grid; align-content: safe center; padding: 96px clamp(24px, 11vw, 160px) 40px; opacity: 0; visibility: hidden; transition: opacity 0.3s var(--ease-soft), visibility 0s 0.3s; overflow-y: auto; }
+.sheet > nav { transform: translateY(-30px); transition: transform 0.3s var(--ease-move); }
+.sheet.is-open { opacity: 1; visibility: visible; transition: opacity 0.3s var(--ease-soft); }
+.sheet.is-open > nav { transform: none; transition-duration: 0.6s; }
+.sheet a { display: inline-block; font-size: clamp(1.7rem, 5.6vw, 3.1rem); font-weight: 700; letter-spacing: -0.01em; line-height: 1.5; }
+.sheet .sheet-lang { font-size: 1rem; font-weight: 600; margin-top: 1.4rem; color: var(--color-sage-700); }
+html[data-motion='calm'] .sheet > nav { transform: none; }
+@media (max-width: 767px) {
+  .hdr-links { display: none; }
+  .hdr-bar { width: 184px; }
+  .hdr-bar::before, .hdr-bar::after { opacity: 1; }
+  .hdr-menu { opacity: 1; visibility: visible; }
+}
+
+@media print {
+  .hdr, .sheet { display: none !important; }
+  .sp-in, .up, .stack g.slab, .stack-label { opacity: 1 !important; transform: none !important; }
+}

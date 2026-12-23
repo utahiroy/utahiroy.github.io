@@ -2,6 +2,8 @@
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import "../styles/global.css";
+import "../styles/motion.css";
+import "../styles/pages.css";
 
 interface Props {
   title: string;
@@ -11,9 +13,15 @@ interface Props {
 
 const {
   title,
-  description = "Personal portfolio of utahiroy — profile, work, hobbies, and thoughts.",
+  description = "Personal portfolio of utahiroy: profile, work, hobbies, and thoughts.",
   lang = "en",
 } = Astro.props;
+
+/** リンクを送ったときに出る画像と、日本語版と英語版の対応 */
+const path = Astro.url.pathname.replace(/\/?$/, "/");
+const enPath = path.startsWith("/ja/") ? path.slice(3) : path;
+const at = (p: string) => new URL(p, Astro.site).href;
+const lost = path.startsWith("/404");
 ---
 
 <!doctype html>
@@ -23,13 +31,53 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#fafafa" />
+    {!lost && (
+      <Fragment>
+        <link rel="canonical" href={at(path)} />
+        <link rel="alternate" hreflang="en" href={at(enPath)} />
+        <link rel="alternate" hreflang="ja" href={at(`/ja${enPath}`)} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Utahiro Yoshimoto" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={at(path)} />
+        <meta property="og:locale" content={lang === "ja" ? "ja_JP" : "en_US"} />
+        <meta property="og:image" content={at(lang === "ja" ? "/og-ja.jpg" : "/og-en.jpg")} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
+      </Fragment>
+    )}
     <title>{title}</title>
+    <script is:inline>
+      (function () {
+        var r = document.documentElement;
+        var q = new URLSearchParams(location.search).get("motion");
+        if (q === "off") return;
+        r.dataset.motion = q === "full" || !matchMedia("(prefers-reduced-motion: reduce)").matches ? "full" : "calm";
+        setTimeout(function () { if (!("motionReady" in r.dataset)) delete r.dataset.motion; }, 3000);
+      })();
+    </script>
+    <noscript>
+      <style>
+        .hdr-menu, .trips-globe { display: none; }
+        .hdr-bar { width: calc(100vw - 140px); }
+        .hdr-bar::before { opacity: 1; }
+        .hdr-links { display: flex; overflow-x: auto; }
+        .tm-tabs button[aria-checked="true"] { background: var(--color-sage-700); }
+      </style>
+    </noscript>
   </head>
   <body class="min-h-screen bg-neutral-50 text-neutral-900">
     <Header />
-    <main class="pt-24">
+    <main class="overflow-x-clip pt-24">
       <slot />
     </main>
     <Footer />
+    <script>
+      import "../scripts/motion.ts";
+    </script>
   </body>
 </html>

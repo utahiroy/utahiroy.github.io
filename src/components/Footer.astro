@@ -1,29 +1,43 @@
 ---
-import { secondaryLinks } from "../data/links";
+import { primaryLinks, secondaryLinks } from "../data/links";
+import { navJa } from "../data/ja";
 
+const path = Astro.url.pathname;
+const ja = path === "/ja" || path.startsWith("/ja/");
+const pages = ja
+  ? navJa
+  : [
+      { label: "Photography", href: "/photography" },
+      { label: "Hobby", href: "/hobby" },
+      { label: "Thought", href: "/thought" },
+      { label: "Profile", href: "/profile" },
+      { label: "Work", href: "/work" },
+    ];
 const year = new Date().getFullYear();
+const cols = [
+  { title: ja ? "ページ" : "Pages", links: pages.map((p) => ({ ...p, external: false })) },
+  { title: ja ? "連絡先" : "Contact", links: primaryLinks },
+  { title: ja ? "そのほか" : "Elsewhere", links: secondaryLinks },
+];
 ---
 
-<footer class="border-t border-neutral-200/60 bg-neutral-50">
-  <div class="mx-auto max-w-5xl px-6 py-12">
-    <div class="flex flex-col items-center gap-6 text-center">
-      <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-        {
-          secondaryLinks.map((link) => (
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-xs font-medium text-neutral-500 transition-colors hover:text-sage-600"
-            >
-              {link.label}
-            </a>
-          ))
-        }
-      </div>
-      <p class="text-sm text-neutral-500">
-        &copy; {year} utahiroy
-      </p>
+<footer class="bg-neutral-50">
+  <div class="mx-auto grid max-w-6xl gap-10 px-6 pt-16 pb-14 sm:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <div>
+      <a href={ja ? "/ja" : "/"} class="text-xl font-semibold tracking-tight">utahiroy</a>
+      <p class="mt-3 text-sm text-neutral-500">&copy; {year} Utahiro Yoshimoto</p>
     </div>
+    {
+      cols.map((c) => (
+        <div>
+          <h2 class="text-sm font-semibold">{c.title}</h2>
+          <ul class="mt-4 space-y-2">
+            {c.links.map((l) => (
+              <li><a href={l.href} {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} class="text-sm text-neutral-600"><span class="line-hover">{l.label}</span></a></li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
   </div>
 </footer>

@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ArrowCircle from "../components/ArrowCircle.astro";
+---
+
+<BaseLayout title="Page not found | Utahiro Yoshimoto" description="This page does not exist.">
+  <section class="mx-auto flex min-h-[70svh] max-w-6xl flex-col justify-center px-6 py-20">
+    <h1 class="text-[clamp(2.2rem,7vw,5rem)] font-bold leading-[1.25] tracking-tight">This page does not exist.</h1>
+    <p lang="ja" class="mt-5 text-lg text-neutral-600">このページは見つかりませんでした。</p>
+    <div class="mt-12 flex flex-wrap gap-x-12 gap-y-6 font-semibold">
+      <a href="/" class="inline-flex items-center gap-4"><ArrowCircle size={52} /><span class="line-hover">Home</span></a>
+      <a href="/ja" lang="ja" class="inline-flex items-center gap-4"><ArrowCircle size={52} /><span class="line-hover">日本語のトップ</span></a>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,14 @@
+---
+/** 押すと開く1行。詳しい内容を、読みたい人だけが開けるようにする */
+import Words from "./Words.astro";
+interface Props { title: string; note?: string; open?: boolean }
+const { title, note, open = false } = Astro.props;
+---
+
+<details class="fold up" open={open}>
+  <summary class="grid grid-cols-[1fr_auto] items-center gap-x-6 py-6 md:py-7">
+    <span><span class="block text-[1.05rem] font-bold leading-snug md:text-xl"><Words text={title} /></span>{note && <span class="mt-1 block text-sm text-neutral-500">{note}</span>}</span>
+    <span class="fold-plus" aria-hidden="true"></span>
+  </summary>
+  <div class="fold-body"><div class="pb-9 md:pr-20"><slot /></div></div>
+</details>

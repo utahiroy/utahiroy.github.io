@@ -1,0 +1,7 @@
+---
+/** 「|」の位置だけで改行できるようにする。長いカタカナ語が途中で切れるのを防ぐ */
+interface Props { text: string }
+const parts = Astro.props.text.split("|");
+---
+
+{parts.length > 1 ? parts.map((x) => <span class="inline-block">{x}</span>) : Astro.props.text}

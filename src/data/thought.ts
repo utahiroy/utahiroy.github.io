@@ -124,7 +124,7 @@ export const thoughts: ThoughtEntry[] = [
     tags: ["Culture", "US"],
   },
   {
-    title: "Influencers Rewired Japan's Urge to Spend",
+    title: "Are YouTubers Driving Japan's Urge to Spend?",
     date: "2026",
     excerpt:
       "Japan's appetite for spending is being driven less by ads or the economy and more by YouTubers. There used to be no medium that showed ordinary people how the very wealthy actually live; now anyone can watch it with enough realism to compare. Visibility creates comparison, and comparison creates appetite. I hold this one loosely — it needs data — but the mechanism feels right.",
@@ -136,6 +136,13 @@ export const thoughts: ThoughtEntry[] = [
     excerpt:
       "My cohort got an analog childhood — trading cards, handheld consoles, secret bases — and then hit social media and smartphones in adolescence. We are the last generation whose childhood attention wasn't captured by feeds, and still native to the tools that followed. Every generation has its own edge; this one happens to be mine, so I try to use both halves deliberately.",
     tags: ["Generation", "Attention"],
+  },
+  {
+    title: "What Took Off Abroad May Never Arrive in Japan",
+    date: "2026",
+    excerpt:
+      "Some trends do cross over from abroad, and they are worth watching. But Japan is its own place, for better and worse, so a hit overseas does not have to become a hit here. Not knowing which ones will make it is what makes it interesting.",
+    tags: ["Japan", "Trends"],
   },
 ];
 

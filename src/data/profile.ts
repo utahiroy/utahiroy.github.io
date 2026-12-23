@@ -7,7 +7,7 @@
 export const profile = {
   headline: "Who I Am",
   summary:
-    "Sustainability consultant at ASUENE. My axis is simple: cut CO2, early and at scale.",
+    "I grew up in Japan, studied environmental science in the United States, and moved back to Tokyo in 2026. I like lakes and old streets, and I take a Sony α7 on my trips.",
   /** Portrait shown on the profile page (lives in /public/photos/). */
   portrait: {
     src: "/photos/portrait.jpg",
@@ -15,14 +15,6 @@ export const profile = {
     width: 1400,
     height: 933,
   },
-};
-
-export const background = {
-  title: "Background",
-  paragraphs: [
-    "I grew up in Japan, studied environmental science with a GIS minor in the United States, and moved back to Tokyo in 2026.",
-    "Since 2024, at E4G and then ASUENE, I have worked on ESG research, data, ratings, and the AI automation behind them.",
-  ],
 };
 
 export const values = {
@@ -76,12 +68,6 @@ export const life = {
   ],
 };
 
-export const outlook = {
-  title: "Where I'm Headed",
-  description:
-    "Connect companies, emissions, disclosures, and suppliers in one model (an ontology), turn the rules experienced people work by into code, and let AI do only the tasks we have defined. That is how I want sustainability work to run. I am also interested in sustainable finance (including transition finance), sustainability disclosure, and climate and geospatial data.",
-};
-
 export interface GlanceItem {
   label: string;
   value: string;
@@ -89,8 +75,10 @@ export interface GlanceItem {
 
 export const glance: GlanceItem[] = [
   { label: "Based in", value: "Tokyo, Japan" },
-  { label: "Role", value: "Sustainability Consultant, Business Planning @ ASUENE" },
-  { label: "Education", value: "B.S. Environmental Science, GIS minor" },
   { label: "Languages", value: "Japanese (native), English" },
-  { label: "Direction", value: "AI agents for sustainability work" },
+  { label: "Camera", value: "Sony α7, first generation" },
+  { label: "Favorite places", value: "Lakes, old streets, markets" },
+  { label: "Music", value: "Learning to DJ" },
+  { label: "Studied", value: "Environmental science, with a GIS minor" },
+  { label: "Work", value: "Sustainability consultant at ASUENE" },
 ];

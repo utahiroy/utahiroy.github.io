@@ -1,0 +1,22 @@
+---
+/** DJの飾り：2曲の波形をつまみで混ぜる。音は出ない */
+interface Props { hint: string; a: string; b: string }
+const { hint, a, b } = Astro.props;
+const n = 36;
+const bars = [0, 1].map((k) => Array.from({ length: n }, (_, i) => ({ h: 22 + Math.round(68 * Math.abs(Math.sin(i * (k ? 0.71 : 0.43) + k * 2) * Math.cos(i * 0.19 + k))), d: ((i * (k ? 137 : 89)) % 900) / 1000 })));
+---
+
+<div class="decks up flow-wrap" style="--x:.5">
+  {bars.map((row, k) => <div class:list={["decks-row", k && "is-b"]} aria-hidden="true">{row.map((x) => <i style={`height:${x.h}%;--dl:-${x.d}s`}></i>)}</div>)}
+  <div class="decks-ctl">
+    <span>{a}</span>
+    <input type="range" min="0" max="100" value="50" aria-label={hint} />
+    <span>{b}</span>
+  </div>
+  <p class="decks-hint">{hint}</p>
+</div>
+
+<script>
+  const box = document.querySelector<HTMLElement>(".decks");
+  box?.querySelector("input")!.addEventListener("input", (e) => box.style.setProperty("--x", String(Number((e.target as HTMLInputElement).value) / 100)));
+</script>

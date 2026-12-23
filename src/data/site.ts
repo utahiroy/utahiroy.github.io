@@ -11,9 +11,9 @@ export const site = {
 
   /** Supporting sentence beneath the tagline. */
   intro:
-    "Sustainability consultant at ASUENE. Off the clock: a Sony α7, lakes, music, and old streets.",
+    "I take a Sony α7 on my trips and photograph lakes and old streets. The rest of the time I work at ASUENE in Tokyo.",
 
   /** Short site-wide description used in meta tags. */
   description:
-    "Utahiro Yoshimoto. Sustainability consultant at ASUENE working on ESG ratings, ESG data, and AI. Sony α7 photographer in Tokyo.",
+    "The site of Utahiro Yoshimoto: travel photographs taken on a Sony α7, hobbies, and opinions. Based in Tokyo, sustainability consultant at ASUENE.",
 };

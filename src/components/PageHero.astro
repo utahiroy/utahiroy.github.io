@@ -1,0 +1,18 @@
+---
+import SplitText from "./SplitText.astro";
+/** 各ページの先頭：小さな名札（見出しと同じ語なら出さない）、大きな見出し、説明。右や下に置くものは slot に入れる */
+interface Props { label: string; title: string; summary?: string; ja?: boolean; class?: string }
+const { label, title, summary, ja = false, class: cls } = Astro.props;
+---
+
+<section class:list={["mx-auto w-full max-w-6xl px-6 pt-20 pb-16 md:pt-32 md:pb-24", cls]}>
+  <div class="page-hero">
+    <div>
+      {label !== title && <p class="up text-sm font-semibold text-sage-600">{label}</p>}
+      <SplitText as="h1" text={title} step={ja ? 0.045 : 0.028} class="mt-5 text-[clamp(2.4rem,7.4vw,5.6rem)] font-bold leading-[1.2] tracking-tight" />
+      {summary && <p class="up mt-8 max-w-2xl text-lg leading-loose text-neutral-600 md:text-xl md:leading-loose" style="--d:.15s">{summary}</p>}
+      <slot name="under" />
+    </div>
+    <slot />
+  </div>
+</section>

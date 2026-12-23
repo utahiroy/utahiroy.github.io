@@ -1,0 +1,20 @@
+---
+/**
+ * 文字を1つずつの箱に分ける。読み上げには元の文を渡す。
+ * 日本語は text に「|」を入れた位置だけで改行できる。「/」の位置では必ず改行する。英語は単語の切れ目で改行する。
+ */
+interface Props {
+  text: string;
+  step?: number;
+  start?: number;
+  as?: string;
+  class?: string;
+}
+const { text, step = 0.06, start = 0, as: Tag = "p", class: className } = Astro.props;
+const plain = text.replace(/[|/]/g, "");
+const parts = text.includes("|") ? text.split(/\||(?=\/)/) : text.split(/(?<= )/);
+let i = 0;
+const words = parts.map((w) => ({ br: w.startsWith("/"), chars: [...w.replace("/", "")].map((ch) => ({ ch: ch === " " ? "\u00a0" : ch, d: (start + step * i++).toFixed(3) })) }));
+---
+
+<Tag class:list={["sp", className]}><span class="sr-only">{plain}</span><span aria-hidden="true">{words.map((w) => <>{w.br && <br />}<span class="sp-word">{w.chars.map((c) => <span class="sp-out" style={`--d:${c.d}s`}><span class="sp-in">{c.ch}</span></span>)}</span><wbr /></>)}</span></Tag>

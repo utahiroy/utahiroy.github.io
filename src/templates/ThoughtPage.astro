@@ -1,85 +1,70 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Section from "../components/Section.astro";
-import SectionLabel from "../components/SectionLabel.astro";
+import PageHero from "../components/PageHero.astro";
+import NextPage from "../components/NextPage.astro";
 import { thought, thoughts, thoughtFooter } from "../data/thought";
 import { thoughtJa } from "../data/ja";
+import { more, thoughtGroup, thoughtOrder } from "../data/more";
 
-interface Props {
-  ja?: boolean;
-}
+interface Props { ja?: boolean }
 const { ja = false } = Astro.props;
-
+const m = (ja ? more.ja : more.en).thought;
 const t = ja
-  ? {
-      title: "思想 — Utahiro Yoshimoto",
-      description:
-        "サステナビリティ、AI、生き方について、実際に持っている立場。",
-      headline: thoughtJa.headline,
-      summary: thoughtJa.summary,
-      entries: thoughtJa.entries,
-      footer: thoughtJa.footer,
-    }
-  : {
-      title: "Thought — Utahiro Yoshimoto",
-      description:
-        "Positions I actually hold — on sustainability, AI, and how to run a life.",
-      headline: thought.headline,
-      summary: thought.summary,
-      entries: thoughts,
-      footer: thoughtFooter,
-    };
+  ? { title: "思想 | Utahiro Yoshimoto", description: "サステナビリティ、AI、生き方について、自分の考えを書いています。", summary: thoughtJa.summary, entries: thoughtJa.entries, footer: thoughtJa.footer }
+  : { title: "Thought | Utahiro Yoshimoto", description: "Positions I actually hold on sustainability, AI, and how to run a life.", summary: thought.summary, entries: thoughts, footer: thoughtFooter };
+if (t.entries.length !== thoughtGroup.length) throw new Error("思想の記事の数と、分類の数が合いません");
+const entries = t.entries.map((e, i) => ({ ...e, g: thoughtGroup[i] })).sort((a, b) => thoughtOrder.indexOf(a.g) - thoughtOrder.indexOf(b.g));
+const count = (g: number) => thoughtGroup.filter((x) => x === g).length;
 ---
 
 <BaseLayout title={t.title} description={t.description} lang={ja ? "ja" : "en"}>
-  <Section>
-    <div class="reveal max-w-2xl">
-      <SectionLabel label="Thought" />
-      <h1
-        class="text-5xl font-bold tracking-tight text-neutral-900 sm:text-6xl"
-      >
-        {t.headline}
-      </h1>
-      <p class="mt-8 text-xl leading-relaxed text-neutral-500">
-        {t.summary}
-      </p>
-    </div>
-  </Section>
+  <PageHero label="Thought" title={m.title} summary={t.summary} ja={ja} class="!pb-10 md:!pb-14" />
 
-  <Section narrow>
-    <div class="reveal space-y-6">
-      {
-        t.entries.map((entry) => (
-          <article class="group glass rounded-3xl p-7 transition-all duration-300 hover:shadow-md hover:shadow-sage-100/30">
-            <div class="flex items-center gap-3">
-              <p class="text-sm font-medium text-neutral-500">{entry.date}</p>
-              {entry.tags && (
-                <div class="flex gap-2">
-                  {entry.tags.map((tag) => (
-                    <span class="rounded-full bg-neutral-100/80 px-2.5 py-0.5 text-xs font-medium text-neutral-500">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
+  <section class="mx-auto max-w-6xl px-6 pb-20 md:pb-32">
+    <div class="pills up" role="group" data-filter>
+      <button type="button" aria-pressed="true" data-g="all">{m.all}<small>{t.entries.length}</small></button>
+      {thoughtOrder.map((i) => <button type="button" aria-pressed="false" data-g={i}>{m.groups[i]}<small>{count(i)}</small></button>)}
+    </div>
+    <div class="folds mt-10 md:mt-14" data-list>
+      {entries.map((e, i) => (
+        <details class="fold up" open={i === 0} data-g={e.g}>
+          <summary class="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 py-7 md:grid-cols-[4rem_1fr_auto] md:py-9">
+            <span class="col-span-2 text-sm font-semibold text-sage-600 md:col-span-1">{String(i + 1).padStart(2, "0")}</span>
+            <h2 class="text-[clamp(1.2rem,2.7vw,2rem)] font-bold leading-[1.45] tracking-tight">{e.title}</h2>
+            <span class="fold-plus" aria-hidden="true"></span>
+          </summary>
+          <div class="fold-body">
+            <div class="pb-10 md:pl-[5.5rem] md:pr-24">
+              <p class="max-w-3xl text-base leading-loose text-neutral-700 md:text-lg md:leading-loose">{e.excerpt}</p>
+              {e.tags && <p class="mt-4 text-sm text-neutral-500">{e.tags.join(ja ? "、" : ", ")}</p>}
             </div>
-            <h3 class="mt-3 text-lg font-semibold text-neutral-900 transition-colors group-hover:text-sage-700">
-              {entry.title}
-            </h3>
-            <p class="mt-3 text-base leading-relaxed text-neutral-500">
-              {entry.excerpt}
-            </p>
-          </article>
-        ))
-      }
+          </div>
+        </details>
+      ))}
     </div>
-  </Section>
+    <p class="up mt-16 max-w-3xl text-base leading-loose text-neutral-600">{t.footer}</p>
+  </section>
 
-  <Section narrow>
-    <div class="reveal text-center">
-      <p class="text-base text-neutral-500">
-        {t.footer}
-      </p>
-    </div>
-  </Section>
+  <NextPage href={ja ? "/ja/profile" : "/profile"} title={ja ? "プロフィール" : "Profile"} photo="portrait" ja={ja} />
+
+  <script>
+    const list = document.querySelector<HTMLElement>("[data-list]")!;
+    const rows = [...list.querySelectorAll<HTMLElement>("[data-g]")];
+    const pills = [...document.querySelectorAll<HTMLButtonElement>("[data-filter] button")];
+    const full = document.documentElement.dataset.motion === "full";
+    const apply = (g: string) => {
+      pills.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.g === g)));
+      const before = new Map(rows.filter((r) => !r.hidden).map((r) => [r, r.getBoundingClientRect().top]));
+      rows.forEach((r) => { r.hidden = g !== "all" && r.dataset.g !== g; if (!r.hidden) r.classList.add("is-view"); });
+      if (!full) return;
+      rows.filter((r) => !r.hidden).forEach((r, i) => {
+        const top = r.getBoundingClientRect().top;
+        if (top > innerHeight) return;
+        const was = before.get(r);
+        const start = was === undefined ? { opacity: 0, transform: "translateY(36px)" } : { opacity: 1, transform: `translateY(${was - top}px)` };
+        r.animate([start, { opacity: 1, transform: "none" }], { duration: 700, delay: was === undefined ? Math.min(i, 8) * 30 : 0, easing: "cubic-bezier(0.19, 0.8, 0.22, 1)", fill: "backwards" });
+      });
+    };
+    pills.forEach((b) => b.addEventListener("click", () => apply(b.dataset.g!)));
+  </script>
 </BaseLayout>

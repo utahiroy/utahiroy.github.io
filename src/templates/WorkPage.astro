@@ -1,257 +1,102 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Section from "../components/Section.astro";
-import SectionLabel from "../components/SectionLabel.astro";
-import {
-  work,
-  experience,
-  asueneMvv,
-  education,
-  areas,
-  skills,
-  certifications,
-  direction,
-} from "../data/work";
-import { workJa } from "../data/ja";
+import PageHero from "../components/PageHero.astro";
+import SplitText from "../components/SplitText.astro";
+import Words from "../components/Words.astro";
+import LayerStack from "../components/LayerStack.astro";
+import Fold from "../components/Fold.astro";
+import TileMap from "../components/TileMap.astro";
+import NextPage from "../components/NextPage.astro";
+import { work, experience, asueneMvv, education, areas, skills } from "../data/work";
+import { workJa, profileJa } from "../data/ja";
+import { approach } from "../data/profile";
+import { homeCopy, credentials } from "../data/home";
+import { more } from "../data/more";
 
-interface Props {
-  ja?: boolean;
-}
+interface Props { ja?: boolean }
 const { ja = false } = Astro.props;
-
+const m = (ja ? more.ja : more.en).work;
+const home = ja ? homeCopy.ja : homeCopy.en;
 const t = ja
-  ? {
-      title: "仕事 — Utahiro Yoshimoto",
-      description:
-        "サステナビリティのコンサルティング、ESGデータ、AI。経歴、スキル、方向性。",
-      headline: workJa.headline,
-      summary: workJa.summary,
-      experience: workJa.experience,
-      mvvTitle: workJa.mvv.title,
-      mvvLabel: workJa.mvv.label,
-      mvvNote: workJa.mvv.note,
-      mvvValues: workJa.mvv.valuesJa,
-      mvvSource: "https://corp.asuene.com/company",
-      skillsTitle: workJa.skillsTitle,
-      educationTitle: workJa.education.title,
-      education: workJa.education.items,
-      areasTitle: workJa.areas.title,
-      areas: workJa.areas.items,
-      certificationsTitle: workJa.certificationsTitle,
-      direction: workJa.direction,
-    }
-  : {
-      title: "Work — Utahiro Yoshimoto",
-      description:
-        "Sustainability consulting, ESG data, and AI: experience, skills, and direction.",
-      headline: work.headline,
-      summary: work.summary,
-      experience,
-      mvvTitle: asueneMvv.title,
-      mvvLabel: asueneMvv.label,
-      mvvNote: asueneMvv.note,
-      mvvValues: asueneMvv.values,
-      mvvSource: asueneMvv.source,
-      skillsTitle: "Skills",
-      educationTitle: "Education",
-      education,
-      areasTitle: "Areas of Work",
-      areas,
-      certificationsTitle: "Certifications",
-      direction,
-    };
+  ? { title: "仕事 | Utahiro Yoshimoto", description: "サステナビリティのコンサルティング、ESGデータ、AI。経歴、卒業研究、学内の活動、修了証。", summary: workJa.summary, experience: workJa.experience, areas: workJa.areas.items, education: workJa.education.items, ways: profileJa.approach.items.slice(2), mvv: { note: workJa.mvv.note, source: asueneMvv.source } }
+  : { title: "Work | Utahiro Yoshimoto", description: "Sustainability consulting, ESG data, and AI: experience, research, campus work, and certificates.", summary: work.summary, experience, areas, education, ways: approach.items.slice(2), mvv: asueneMvv };
+const wrap = "mx-auto max-w-6xl px-6";
+const label = "text-sm font-semibold text-sage-600";
+const big = "text-[clamp(1.75rem,4.3vw,3.3rem)] font-bold leading-[1.35] tracking-tight";
+const step = ja ? 0.035 : 0.018;
 ---
 
 <BaseLayout title={t.title} description={t.description} lang={ja ? "ja" : "en"}>
-  <!-- Header -->
-  <Section>
-    <div class="reveal max-w-2xl">
-      <SectionLabel label="Work" />
-      <h1
-        class="text-5xl font-bold tracking-tight text-neutral-900 sm:text-6xl"
-      >
-        {t.headline}
-      </h1>
-      <p class="mt-8 text-xl leading-relaxed text-neutral-500">
-        {t.summary}
-      </p>
-    </div>
-  </Section>
+  <PageHero label="Work" title={m.title} summary={t.summary} ja={ja} />
 
-  <!-- Experience -->
-  <Section>
-    <div class="reveal">
-      <SectionLabel label="Experience" />
-      <div class="space-y-6">
-        {
-          t.experience.map((job) => (
-            <div class="glass glass-interactive rounded-3xl p-7 md:p-9">
-              <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                <h3 class="text-lg font-semibold text-neutral-900">
-                  {job.role}
-                </h3>
-                <span class="text-sm font-medium text-neutral-500">
-                  {job.period}
-                </span>
-              </div>
-              <p class="mt-1 text-base font-medium text-sage-700">
-                {job.organization}
-              </p>
-              <p class="mt-4 text-base leading-relaxed text-neutral-600">
-                {job.description}
-              </p>
-              <ul class="mt-4 space-y-2">
-                {job.highlights.map((h) => (
-                  <li class="flex items-start gap-3 text-base text-neutral-500">
-                    <span class="mt-2 block h-1 w-1 flex-shrink-0 rounded-full bg-sage-400" />
-                    <span>{h}</span>
-                  </li>
-                ))}
-              </ul>
-              <div class="mt-5 flex flex-wrap gap-2">
-                {job.tags.map((tag) => (
-                  <span class="rounded-full bg-sage-50/80 px-3 py-1 text-sm font-medium text-sage-700">
-                    {tag}
-                  </span>
-                ))}
-              </div>
+  <section class:list={[wrap, "pb-24 md:pb-36"]}>
+    <p class:list={["up", label]}>{m.experienceLabel}</p>
+    <SplitText as="h2" text={m.experienceTitle} step={step} class:list={["mt-5", big]} />
+    <div class="folds mt-12 md:mt-16">
+      {t.experience.map((j, i) => (
+        <details class="fold up">
+          <summary class="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 py-7 md:grid-cols-[12rem_1fr_auto] md:py-8">
+            <span class="col-span-2 text-sm font-semibold text-sage-600 md:col-span-1">{j.period}</span>
+            <span><span class="block text-[1.05rem] font-bold leading-snug md:text-xl"><Words text={j.role} /></span><span class="mt-1 block text-base text-neutral-600">{j.organization}</span></span>
+            <span class="fold-plus" aria-hidden="true"></span>
+          </summary>
+          <div class="fold-body">
+            <div class="pb-9 md:pl-[13.5rem] md:pr-20">
+              <p class="text-base leading-relaxed text-neutral-700">{j.description}</p>
+              {j.highlights.length > 0 && <ul class="mt-4 space-y-3">{j.highlights.map((h) => <li class="flex gap-4 text-base leading-relaxed text-neutral-600"><i class="mt-[0.8em] h-px w-5 flex-none bg-sage-500" aria-hidden="true"></i><span>{h}</span></li>)}</ul>}
+              <p class="mt-5 text-sm text-neutral-500">{j.tags.join(ja ? "、" : ", ")}</p>
             </div>
-          ))
-        }
-      </div>
+          </div>
+        </details>
+      ))}
     </div>
-  </Section>
+  </section>
 
-  <!-- ASUENE MVV -->
-  <Section>
-    <div class="reveal glass-sage rounded-[2rem] p-8 md:p-11">
-      <SectionLabel label={t.mvvLabel} />
-      <h2 class="text-lg font-semibold text-neutral-900">
-        {t.mvvTitle}
-      </h2>
-      <p class="mt-6 text-3xl font-bold tracking-tight text-neutral-900">
-        {asueneMvv.mission.ja}
-      </p>
-      <p class="mt-2 text-sm text-neutral-500">
-        Mission — {asueneMvv.mission.en}
-      </p>
-      <p class="mt-5 text-xl font-semibold text-neutral-800">
-        {asueneMvv.vision.ja}
-      </p>
-      <p class="mt-1 text-sm text-neutral-500">
-        Vision — {asueneMvv.vision.en}
-      </p>
-      <div class="mt-6 flex flex-wrap gap-2">
-        {
-          t.mvvValues.map((v) => (
-            <span class="rounded-full border border-white/70 bg-white/70 px-3.5 py-1.5 text-sm font-medium text-sage-700">
-              {v}
-            </span>
-          ))
-        }
+  <section class="relative mx-3 rounded-[28px] bg-neutral-100 py-20 md:mx-5 md:py-32">
+    <div class={wrap}>
+      <p class:list={["up", label]}>{m.research.label}</p>
+      <SplitText as="h2" text={m.research.title} step={step} class:list={["mt-5 max-w-4xl", big]} />
+      <div class="mt-7 mb-10 grid gap-5 text-base leading-loose text-neutral-700 md:mb-14 md:grid-cols-2 md:gap-12">
+        <p class="up">{m.research.text}</p>
+        <p class="up" style="--d:.08s">{m.research.note}</p>
       </div>
-      <p class="mt-7 text-base leading-relaxed text-neutral-600">
-        {t.mvvNote}
-      </p>
-      <a
-        href={t.mvvSource}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="mt-4 inline-flex items-center text-sm font-medium text-sage-600 transition-colors hover:text-sage-700"
-      >
-        corp.asuene.com &rarr;
-      </a>
+      <TileMap ja={ja} />
     </div>
-  </Section>
+  </section>
 
-  <!-- Education -->
-  <Section>
-    <div class="reveal">
-      <SectionLabel label={t.educationTitle} />
-      <div class="grid gap-6 sm:grid-cols-2">
-        {
-          t.education.map((school) => (
-            <div class="glass rounded-3xl p-7">
-              <h3 class="text-base font-semibold text-neutral-900">
-                {school.school}
-              </h3>
-              <p class="mt-2 text-base leading-relaxed text-neutral-600">
-                {school.program}
-              </p>
-              {school.note && (
-                <p class="mt-1 text-sm text-neutral-500">{school.note}</p>
-              )}
-            </div>
-          ))
-        }
-      </div>
+  <section class:list={[wrap, "py-24 md:py-40"]}>
+    <SplitText as="h2" text={m.moreTitle} step={step} class={big} />
+    <div class="folds mt-10 md:mt-14">
+      <Fold title={m.areasTitle}>
+        <ul>{t.areas.map((a) => <li class="border-t border-neutral-200 py-4 first:border-0"><h3 class="font-bold"><Words text={a.name} /></h3><p class="mt-1 text-base leading-relaxed text-neutral-600">{a.description}</p></li>)}</ul>
+      </Fold>
+      <Fold title={m.waysTitle}>
+        <ul>{t.ways.map((a) => <li class="border-t border-neutral-200 py-4 first:border-0"><h3 class="font-bold">{a.name}</h3><p class="mt-1 text-base leading-relaxed text-neutral-600">{a.description}</p></li>)}</ul>
+      </Fold>
+      <Fold title={m.stackTitle}>
+        <div class="grid items-center gap-8 md:grid-cols-[1.1fr_1fr]"><LayerStack layers={home.stack} title={home.stackTitle} /><p class="text-base leading-loose text-neutral-700">{home.stackNote}</p></div>
+      </Fold>
+      <Fold title={m.campusTitle}>
+        <ul>{m.campus.map((x) => <li class="border-t border-neutral-200 py-5 first:border-0"><p class="text-sm font-semibold text-sage-600">{x.when}</p><h3 class="mt-1 font-bold"><Words text={x.name} /></h3><p class="mt-2 text-base leading-loose text-neutral-600">{x.text}</p></li>)}</ul>
+      </Fold>
+      <Fold title={m.awardsTitle} note={m.awardsFrom}>
+        <ul>{m.awards.map((a) => <li class="grid gap-x-10 gap-y-1 border-t border-neutral-200 py-4 first:border-0 md:grid-cols-[9rem_1fr]"><span class="text-sm font-semibold text-sage-600 md:pt-0.5">{a.when}</span><span class="text-base">{a.name}</span></li>)}</ul>
+      </Fold>
+      <Fold title={m.educationTitle}>
+        <ul class="grid gap-x-16 md:grid-cols-2">{t.education.map((s) => <li class="py-3"><h3 class="font-bold leading-snug">{s.school}</h3><p class="mt-1 text-base text-neutral-600">{s.program}</p>{s.note && <p class="mt-1 text-sm text-neutral-500">{s.note}</p>}</li>)}</ul>
+      </Fold>
+      <Fold title={m.certTitle}>
+        <div class="grid gap-x-16 gap-y-8 md:grid-cols-2">{[{ head: home.credClaude, items: credentials.claude }, { head: home.credIfrs, items: credentials.ifrs }].map((g) => <div><h3 class="text-base font-semibold text-sage-700">{g.head}</h3><ul class="mt-3">{g.items.map((x) => <li class="border-t border-neutral-200 py-2.5 text-base leading-snug">{x}</li>)}</ul></div>)}</div>
+      </Fold>
+      <Fold title={m.skillsTitle}>
+        <ul class="grid gap-x-16 md:grid-cols-2">{skills.map((s) => <li class="border-t border-neutral-200 py-2.5 text-base leading-snug">{s}</li>)}</ul>
+      </Fold>
+      <Fold title={m.mvvTitle}>
+        <p class="text-base leading-loose text-neutral-700">{t.mvv.note}</p>
+        <a href={t.mvv.source} target="_blank" rel="noopener noreferrer" class="mt-5 inline-block font-semibold"><span class="line-hover">corp.asuene.com</span></a>
+      </Fold>
     </div>
-  </Section>
+  </section>
 
-  <!-- Areas of Work -->
-  <Section>
-    <div class="reveal">
-      <SectionLabel label={t.areasTitle} />
-      <div class="grid gap-6 sm:grid-cols-2">
-        {
-          t.areas.map((area) => (
-            <div class="glass rounded-3xl p-7">
-              <h3 class="text-base font-semibold text-neutral-900">
-                {area.name}
-              </h3>
-              <p class="mt-2 text-base leading-relaxed text-neutral-500">
-                {area.description}
-              </p>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </Section>
-
-  <!-- Skills & Certifications -->
-  <Section>
-    <div class="reveal">
-      <SectionLabel label={t.skillsTitle} />
-      <div class="flex flex-wrap gap-3">
-        {
-          skills.map((skill) => (
-            <span class="glass rounded-full px-5 py-2.5 text-base text-neutral-600">
-              {skill}
-            </span>
-          ))
-        }
-      </div>
-      <div class="mt-10">
-        <h3 class="text-base font-semibold text-neutral-900">
-          {t.certificationsTitle}
-        </h3>
-        <ul class="mt-4 space-y-2">
-          {
-            certifications.map((cert) => (
-              <li class="flex items-start gap-3 text-base text-neutral-600">
-                <span class="mt-2 block h-1 w-1 flex-shrink-0 rounded-full bg-sage-400" />
-                <span>
-                  {cert.name}
-                  <span class="text-neutral-500"> — {cert.issuer}</span>
-                </span>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-    </div>
-  </Section>
-
-  <!-- Current Direction -->
-  <Section narrow>
-    <div class="reveal glass-sage rounded-[2rem] p-9">
-      <h2 class="text-lg font-semibold text-neutral-900">
-        {t.direction.title}
-      </h2>
-      <p class="mt-5 text-lg leading-relaxed text-neutral-600">
-        {t.direction.description}
-      </p>
-    </div>
-  </Section>
+  <NextPage href={ja ? "/ja/photography" : "/photography"} title={ja ? "写真" : "Photography"} photo="gur-e-amir" ja={ja} />
 </BaseLayout>

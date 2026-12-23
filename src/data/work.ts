@@ -1,7 +1,7 @@
 /**
  * Work page content.
  * Mirrors the LinkedIn profile (2026-10-22 revamp).
- * Edit this file to update experience, education, skills, and direction.
+ * Edit this file to update experience, education, and skills.
  */
 
 export interface Experience {
@@ -54,6 +54,14 @@ export const experience: Experience[] = [
       "Automated consulting workflows with LLMs and AI agents, from prototype to production",
     ],
     tags: ["ESG Data", "ESG Ratings", "LLM & Agents"],
+  },
+  {
+    role: "Activity Leader (Internship)",
+    organization: "EF",
+    period: "2026",
+    description: "Led activities in and around Tokyo for international students.",
+    highlights: [],
+    tags: ["Guiding", "English"],
   },
   {
     role: "Researcher (Internship)",
@@ -170,25 +178,3 @@ export const skills: string[] = [
   "Environmental Policy",
   "Data Analysis",
 ];
-
-export interface Certification {
-  name: string;
-  issuer: string;
-}
-
-export const certifications: Certification[] = [
-  {
-    name: "AI Fluency: Framework & Foundations",
-    issuer: "Anthropic",
-  },
-  {
-    name: "Introduction to IFRS Sustainability Disclosure Standards",
-    issuer: "IFRS Foundation",
-  },
-];
-
-export const direction = {
-  title: "Current Direction",
-  description:
-    "Connect companies, emissions, disclosures, and suppliers in one model (an ontology), turn the rules experienced people work by into code, and let AI do only the tasks we have defined. That is how I want sustainability work to run. I am also interested in sustainable finance (including transition finance), sustainability disclosure, and climate and geospatial data.",
-};

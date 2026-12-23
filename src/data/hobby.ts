@@ -7,8 +7,8 @@ export interface Hobby {
   title: string;
   description: string;
   details?: string;
-  /** Optional card image (lives in /public/photos/). */
-  image?: { src: string; alt: string };
+  /** Optional photo: a name from data/photography.ts */
+  image?: string;
   /** Optional link (e.g. to the photography gallery). */
   href?: string;
 }
@@ -16,7 +16,7 @@ export interface Hobby {
 export const hobby = {
   headline: "What I Enjoy",
   summary:
-    "The interests that balance the analytical side. None of them stays in its lane — a trip turns into food research, a history walk, and the right playlist for the drive.",
+    "None of my interests stays in its lane. A trip turns into food research, a history walk, and the right playlist for the drive.",
 };
 
 export const hobbies: Hobby[] = [
@@ -26,10 +26,7 @@ export const hobbies: Hobby[] = [
       "A way to slow down and pay attention. I'm drawn to composition, light, and the small details that most people walk past.",
     details:
       "Mostly street and travel photography, shot on a Sony α7. Less about perfect technique, more about noticing something worth capturing.",
-    image: {
-      src: "/photos/suzhou-lantern-alley.jpg",
-      alt: "Red lanterns above a busy evening alley in Suzhou",
-    },
+    image: "kalon-arch",
     href: "/photography",
   },
   {
@@ -45,10 +42,7 @@ export const hobbies: Hobby[] = [
       "I have a thing for lakes — a stillness different from the sea, and the way mountains, towns, and water sit close together in one view.",
     details:
       "I compare lakeside regions across Japan the way other people compare neighborhoods: transport, climate, winters, everyday life. The long-term picture is a house near the water with my family, ideally with a boat, and the city still within reach.",
-    image: {
-      src: "/photos/hallstatt-lakefront.jpg",
-      alt: "A lakeside village beneath steep mountains",
-    },
+    image: "suwa-dusk",
   },
   {
     title: "Travel",
@@ -56,10 +50,7 @@ export const hobbies: Hobby[] = [
       "Cities, port towns, hot springs, old streets — I travel to understand why a place became what it is, at home and abroad.",
     details:
       "Fewer stops, longer looks: I'd rather walk one town properly than collect ten viewpoints in a day. That includes places with hard histories — I want to see how regions hit by disaster remember it and rebuild.",
-    image: {
-      src: "/photos/machu-picchu.jpg",
-      alt: "Machu Picchu seen from above",
-    },
+    image: "goats-riverbed",
   },
   {
     title: "Food & Fish",
@@ -67,10 +58,7 @@ export const hobbies: Hobby[] = [
       "Where I travel gets decided partly by what's on the table there. Fish above all — ports, markets, and the local diner over the famous restaurant.",
     details:
       "Season, landing port, preparation: food is the fastest way into a region's nature, industry, and history, not just a reward at the end of the day.",
-    image: {
-      src: "/photos/shanghai-dumplings.jpg",
-      alt: "Xiaolongbao in a bamboo steamer",
-    },
+    image: "aomori-fish",
   },
   {
     title: "History & Street Walks",
@@ -78,10 +66,7 @@ export const hobbies: Hobby[] = [
       "Old streets, shrines, castle grounds — I read them as systems: what was this place for, and which parts of it still shape the town today?",
     details:
       "Dates and names interest me less than function — a castle matters as a seat of politics and administration, not as a big building. Finding the old structure inside the current city is the game.",
-    image: {
-      src: "/photos/temple-hall.jpg",
-      alt: "A temple hall with golden roof ornaments",
-    },
+    image: "kalon-mosque",
   },
   {
     title: "Cross-Cultural Exchange",

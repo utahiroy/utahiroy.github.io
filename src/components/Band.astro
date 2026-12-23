@@ -1,0 +1,14 @@
+---
+/** 画面いっぱいの写真の帯。近づくと広がり、写真は枠の中を少し遅れて動く */
+import type { Photo } from "../data/photography";
+interface Props { photo: Photo; caption?: boolean; index?: number; openLabel?: string; class?: string }
+const { photo: p, caption = true, index, openLabel, class: cls } = Astro.props;
+const Tag = index === undefined ? "div" : "button";
+---
+
+<figure class:list={["band", cls]}>
+  <Tag class="band-box" {...(index === undefined ? {} : { type: "button", "data-lb": index, "data-full": p.src, "aria-label": `${openLabel}：${p.cap}` })}>
+    <img src={p.src} srcset={`${p.small} 800w, ${p.src} 1600w${p.large ? `, ${p.large} 2200w` : ""}`} sizes="100vw" alt={p.alt} width={p.w} height={p.h} loading="lazy" decoding="async" />
+  </Tag>
+  {caption && <figcaption class="mx-auto flex max-w-6xl justify-between gap-6 px-6 pt-4 text-sm text-neutral-500"><span>{p.cap}</span><span>{p.year}</span></figcaption>}
+</figure>

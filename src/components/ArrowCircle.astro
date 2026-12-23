@@ -1,0 +1,9 @@
+---
+interface Props { size?: number }
+const { size = 56 } = Astro.props;
+---
+
+<span class="arrow-circle" style={`--size:${size}px`} aria-hidden="true">
+  <svg viewBox="0 0 56 56"><circle class="ac-back" cx="28" cy="28" r="27"></circle><circle class="ac-front" cx="28" cy="28" r="27" pathLength="1"></circle></svg>
+  <svg class="ac-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"></path></svg>
+</span>

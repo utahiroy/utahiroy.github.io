@@ -1,203 +1,80 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Section from "../components/Section.astro";
-import SectionLabel from "../components/SectionLabel.astro";
-import {
-  profile,
-  background,
-  values,
-  approach,
-  life,
-  outlook,
-  glance,
-} from "../data/profile";
+import PageHero from "../components/PageHero.astro";
+import SplitText from "../components/SplitText.astro";
+import Words from "../components/Words.astro";
+import Band from "../components/Band.astro";
+import NextPage from "../components/NextPage.astro";
+import { profile, values, approach, life, glance } from "../data/profile";
 import { profileJa } from "../data/ja";
+import { photo } from "../data/photography";
+import { more } from "../data/more";
 
-interface Props {
-  ja?: boolean;
-}
+interface Props { ja?: boolean }
 const { ja = false } = Astro.props;
-
+const m = (ja ? more.ja : more.en).profile;
 const t = ja
-  ? {
-      title: "プロフィール — Utahiro Yoshimoto",
-      description: siteDescJa(),
-      headline: profileJa.headline,
-      summary: profileJa.summary,
-      portraitCaption: profileJa.portraitCaption,
-      portraitAlt: profileJa.portraitAlt,
-      background: profileJa.background,
-      values: profileJa.values,
-      approach: profileJa.approach,
-      life: profileJa.life,
-      outlook: profileJa.outlook,
-      glanceTitle: profileJa.glance.title,
-      glance: profileJa.glance.items,
-    }
-  : {
-      title: "Profile — Utahiro Yoshimoto",
-      description:
-        "Background, values, and direction. One axis: cut CO2, early and at scale.",
-      headline: profile.headline,
-      summary: profile.summary,
-      portraitCaption: "Marunouchi, Tokyo — same shot as my LinkedIn.",
-      portraitAlt: profile.portrait.alt,
-      background,
-      values,
-      approach,
-      life,
-      outlook,
-      glanceTitle: "At a Glance",
-      glance,
-    };
-
-function siteDescJa() {
-  return "背景、価値観、方向性。軸はCO2を早く大きく削減すること。";
-}
+  ? { ...profileJa, headline: "私に|ついて", glanceTitle: profileJa.glance.title, glance: profileJa.glance.items, title: "プロフィール | Utahiro Yoshimoto", desc: "暮らした場所、大事にしていること、好きなもの。東京在住、湖と古い街並みが好きです。" }
+  : { headline: profile.headline, summary: profile.summary, portraitCaption: "Marunouchi, Tokyo. The same shot as my LinkedIn.", portraitAlt: profile.portrait.alt, values, approach, life, glanceTitle: "At a glance", glance, title: "Profile | Utahiro Yoshimoto", desc: "Where I have lived, what matters to me, and what I like. Based in Tokyo." };
+const wrap = "mx-auto max-w-6xl px-6";
+const label = "text-sm font-semibold text-sage-600";
+const big = "text-[clamp(1.75rem,4.3vw,3.3rem)] font-bold leading-[1.35] tracking-tight";
+const step = ja ? 0.035 : 0.018;
 ---
 
-<BaseLayout title={t.title} description={t.description} lang={ja ? "ja" : "en"}>
-  <!-- Header -->
-  <Section>
-    <div class="reveal grid items-center gap-12 md:grid-cols-5">
-      <div class="md:col-span-3">
-        <SectionLabel label="Profile" />
-        <h1
-          class="text-5xl font-bold tracking-tight text-neutral-900 sm:text-6xl"
-        >
-          {t.headline}
-        </h1>
-        <p class="mt-8 text-xl leading-relaxed text-neutral-500">
-          {t.summary}
-        </p>
+<BaseLayout title={t.title} description={t.desc} lang={ja ? "ja" : "en"}>
+  <PageHero label="Profile" title={t.headline} summary={t.summary} ja={ja}>
+    <figure class="up mx-auto w-full max-w-md md:max-w-none" style="--d:.35s">
+      <div class="overflow-hidden rounded-3xl"><img src={profile.portrait.src} alt={t.portraitAlt} width={profile.portrait.width} height={profile.portrait.height} decoding="async" class="aspect-[4/5] w-full object-cover" /></div>
+      <figcaption class="mt-3 text-sm text-neutral-500">{t.portraitCaption}</figcaption>
+    </figure>
+  </PageHero>
+
+  <section class="relative mx-3 rounded-[28px] bg-neutral-100 py-20 md:mx-5 md:py-32">
+    <div class={wrap}>
+      <SplitText as="h2" text={m.lifeTitle} step={ja ? 0.05 : 0.026} class="text-[clamp(2.1rem,6vw,4.6rem)] font-bold leading-[1.3] tracking-tight" />
+      <div class="mt-10 grid gap-8 text-base leading-loose text-neutral-700 md:mt-14 md:grid-cols-3 md:gap-12">
+        {[1, 0, 2].map((i, n) => <p class="up" style={`--d:${n * 0.08}s`}>{t.life.paragraphs[i]}</p>)}
       </div>
-      <div class="relative mx-auto w-full max-w-sm md:col-span-2">
-        <div
-          class="absolute -inset-3 rounded-[2rem] glass-sage"
-          aria-hidden="true"
-        >
+    </div>
+  </section>
+
+  <Band photo={photo("seven-lakes-willow", ja)} class="mt-16 md:mt-24" />
+
+  <section class:list={[wrap, "py-24 md:py-40"]}>
+    <p class:list={["up", label]}>{m.placesLabel}</p>
+    <SplitText as="h2" text={m.placesTitle} step={step} class:list={["mt-5", big]} />
+    <ol class="mt-10 md:mt-14">
+      {m.places.map((x) => (
+        <li class="up grid gap-x-10 gap-y-2 border-t border-neutral-200 py-8 md:grid-cols-[10rem_1fr_1.4fr] md:py-10">
+          <span class="text-sm font-semibold text-sage-600 md:pt-2">{x.when}</span>
+          <h3 class="text-xl font-bold leading-snug md:text-2xl"><Words text={x.place} /></h3>
+          <p class="text-base leading-relaxed text-neutral-600">{x.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <Band photo={photo("duluth-winter", ja)} />
+
+  <section class:list={[wrap, "py-24 md:py-40"]}>
+    <SplitText as="h2" text={m.valuesTitle} step={step} class={big} />
+    <div class="mt-10 grid gap-x-16 gap-y-12 md:mt-16 md:grid-cols-2">
+      {[...t.approach.items.slice(0, 2), ...t.values.items].map((v, i) => (
+        <div class="up border-t-2 border-sage-600 pt-6" style={`--d:${(i % 2) * 0.1}s`}>
+          <h3 class="text-xl font-bold leading-snug md:text-2xl">{v.name}</h3>
+          <p class="mt-4 text-base leading-loose text-neutral-600">{v.description}</p>
         </div>
-        <img
-          src={profile.portrait.src}
-          alt={t.portraitAlt}
-          width={profile.portrait.width}
-          height={profile.portrait.height}
-          decoding="async"
-          class="relative aspect-[4/5] w-full rounded-3xl object-cover object-center shadow-xl shadow-neutral-900/10"
-        />
-        <p class="relative mt-4 text-center text-sm text-neutral-500">
-          {t.portraitCaption}
-        </p>
-      </div>
+      ))}
     </div>
-  </Section>
+  </section>
 
-  <!-- Background -->
-  <Section>
-    <div class="reveal max-w-2xl">
-      <h2 class="text-2xl font-semibold text-neutral-900">
-        {t.background.title}
-      </h2>
-      {
-        t.background.paragraphs.map((p) => (
-          <p class="mt-5 text-lg leading-relaxed text-neutral-600">{p}</p>
-        ))
-      }
+  <section class="on-dark bg-sage-900 py-20 text-white md:py-32">
+    <div class:list={[wrap, "grid gap-8 md:grid-cols-[1fr_1.6fr] md:gap-20"]}>
+      <SplitText as="h2" text={t.glanceTitle} step={0.05} class={big} />
+      <dl>{t.glance.map((g) => <div class="up grid grid-cols-[7.5rem_1fr] gap-4 border-t border-white/20 py-4"><dt class="text-sm leading-relaxed text-white/65">{g.label}</dt><dd class="text-base">{g.value}</dd></div>)}</dl>
     </div>
-  </Section>
+  </section>
 
-  <!-- Values -->
-  <Section>
-    <div class="reveal">
-      <h2 class="text-2xl font-semibold text-neutral-900">{t.values.title}</h2>
-      <div class="mt-8 grid gap-6 sm:grid-cols-3">
-        {
-          t.values.items.map((item) => (
-            <div class="glass rounded-3xl p-7">
-              <h3 class="text-base font-semibold text-neutral-900">
-                {item.name}
-              </h3>
-              <p class="mt-2 text-base leading-relaxed text-neutral-500">
-                {item.description}
-              </p>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </Section>
-
-  <!-- Approach -->
-  <Section>
-    <div class="reveal">
-      <h2 class="text-2xl font-semibold text-neutral-900">
-        {t.approach.title}
-      </h2>
-      <div class="mt-8 space-y-6">
-        {
-          t.approach.items.map((item) => (
-            <div class="flex gap-4">
-              <span class="mt-2 block h-1.5 w-1.5 flex-shrink-0 rounded-full bg-sage-400" />
-              <div>
-                <h3 class="text-base font-semibold text-neutral-900">
-                  {item.name}
-                </h3>
-                <p class="mt-1 text-base leading-relaxed text-neutral-500">
-                  {item.description}
-                </p>
-              </div>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </Section>
-
-  <!-- Beyond Work -->
-  <Section>
-    <div class="reveal max-w-2xl">
-      <h2 class="text-2xl font-semibold text-neutral-900">{t.life.title}</h2>
-      {
-        t.life.paragraphs.map((p) => (
-          <p class="mt-5 text-lg leading-relaxed text-neutral-600">{p}</p>
-        ))
-      }
-    </div>
-  </Section>
-
-  <!-- Where I'm Headed -->
-  <Section narrow>
-    <div class="reveal glass-sage rounded-[2rem] p-9">
-      <h2 class="text-lg font-semibold text-neutral-900">{t.outlook.title}</h2>
-      <p class="mt-5 text-lg leading-relaxed text-neutral-600">
-        {t.outlook.description}
-      </p>
-    </div>
-  </Section>
-
-  <!-- At a Glance -->
-  <Section narrow>
-    <div class="reveal glass rounded-3xl p-9">
-      <h2 class="text-lg font-semibold text-neutral-900">{t.glanceTitle}</h2>
-      <dl class="mt-6 space-y-4">
-        {
-          t.glance.map((item, i) => (
-            <div
-              class:list={[
-                "flex items-start justify-between gap-6",
-                i < t.glance.length - 1 && "border-b border-neutral-100 pb-4",
-              ]}
-            >
-              <dt class="text-base font-medium text-neutral-500">
-                {item.label}
-              </dt>
-              <dd class="text-right text-base text-neutral-700">
-                {item.value}
-              </dd>
-            </div>
-          ))
-        }
-      </dl>
-    </div>
-  </Section>
+  <div class="pt-20"><NextPage href={ja ? "/ja/work" : "/work"} title={ja ? "仕事" : "Work"} photo="seattle-path" ja={ja} /></div>
 </BaseLayout>

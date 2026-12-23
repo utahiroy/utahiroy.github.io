@@ -1,0 +1,95 @@
+---
+import data from "../data/migration.json";
+/**
+ * 卒業研究の図：2024年に、州をまたぐ引っ越しで人が増えた州と減った州。1マスが1州で、年代を切り替えられる。
+ * 値は人口1,000人あたりの純移動（入ってきた人－出ていった人）。元は米国国勢調査局のACS 2024年の1年推計（B07001、B07401、B01001）
+ */
+interface Props { ja?: boolean }
+const { ja = false } = Astro.props;
+const pos: Record<string, [number, number]> = {
+  AK: [0, 0], ME: [10, 0], VT: [9, 1], NH: [10, 1],
+  WA: [0, 2], ID: [1, 2], MT: [2, 2], ND: [3, 2], MN: [4, 2], IL: [5, 2], WI: [6, 2], MI: [7, 2], NY: [8, 2], RI: [9, 2], MA: [10, 2],
+  OR: [0, 3], NV: [1, 3], WY: [2, 3], SD: [3, 3], IA: [4, 3], IN: [5, 3], OH: [6, 3], PA: [7, 3], NJ: [8, 3], CT: [9, 3],
+  CA: [0, 4], UT: [1, 4], CO: [2, 4], NE: [3, 4], MO: [4, 4], KY: [5, 4], WV: [6, 4], VA: [7, 4], MD: [8, 4], DE: [9, 4],
+  AZ: [1, 5], NM: [2, 5], KS: [3, 5], AR: [4, 5], TN: [5, 5], NC: [6, 5], SC: [7, 5],
+  OK: [3, 6], LA: [4, 6], MS: [5, 6], AL: [6, 6], GA: [7, 6],
+  HI: [0, 7], TX: [3, 7], FL: [8, 7],
+};
+const names: Record<string, [string, string]> = {
+  AL: ["Alabama", "アラバマ"], AK: ["Alaska", "アラスカ"], AZ: ["Arizona", "アリゾナ"], AR: ["Arkansas", "アーカンソー"], CA: ["California", "カリフォルニア"], CO: ["Colorado", "コロラド"], CT: ["Connecticut", "コネチカット"], DE: ["Delaware", "デラウェア"], FL: ["Florida", "フロリダ"], GA: ["Georgia", "ジョージア"], HI: ["Hawaii", "ハワイ"], ID: ["Idaho", "アイダホ"], IL: ["Illinois", "イリノイ"], IN: ["Indiana", "インディアナ"], IA: ["Iowa", "アイオワ"], KS: ["Kansas", "カンザス"], KY: ["Kentucky", "ケンタッキー"], LA: ["Louisiana", "ルイジアナ"], ME: ["Maine", "メイン"], MD: ["Maryland", "メリーランド"], MA: ["Massachusetts", "マサチューセッツ"], MI: ["Michigan", "ミシガン"], MN: ["Minnesota", "ミネソタ"], MS: ["Mississippi", "ミシシッピ"], MO: ["Missouri", "ミズーリ"], MT: ["Montana", "モンタナ"], NE: ["Nebraska", "ネブラスカ"], NV: ["Nevada", "ネバダ"], NH: ["New Hampshire", "ニューハンプシャー"], NJ: ["New Jersey", "ニュージャージー"], NM: ["New Mexico", "ニューメキシコ"], NY: ["New York", "ニューヨーク"], NC: ["North Carolina", "ノースカロライナ"], ND: ["North Dakota", "ノースダコタ"], OH: ["Ohio", "オハイオ"], OK: ["Oklahoma", "オクラホマ"], OR: ["Oregon", "オレゴン"], PA: ["Pennsylvania", "ペンシルベニア"], RI: ["Rhode Island", "ロードアイランド"], SC: ["South Carolina", "サウスカロライナ"], SD: ["South Dakota", "サウスダコタ"], TN: ["Tennessee", "テネシー"], TX: ["Texas", "テキサス"], UT: ["Utah", "ユタ"], VT: ["Vermont", "バーモント"], VA: ["Virginia", "バージニア"], WA: ["Washington", "ワシントン"], WV: ["West Virginia", "ウェストバージニア"], WI: ["Wisconsin", "ウィスコンシン"], WY: ["Wyoming", "ワイオミング"],
+};
+const values = data as Record<string, number[]>;
+if (Object.keys(pos).length !== 50 || Object.keys(values).some((k) => !pos[k] || !names[k])) throw new Error("州の並びに抜けがあります");
+const ages = ja ? ["18〜24歳", "25〜34歳", "35〜54歳", "55〜64歳", "65歳以上"] : ["18–24", "25–34", "35–54", "55–64", "65+"];
+const states = Object.entries(pos).map(([id, [x, y]]) => ({ id, x, y, name: names[id][ja ? 1 : 0], v: values[id] }));
+const bin = (v: number) => (Math.abs(v) < 2 ? 0 : Math.sign(v) * (Math.abs(v) < 7 ? 1 : Math.abs(v) < 15 ? 2 : 3));
+const fmt = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
+/** 最初に出す順位（18〜24歳）。切り替えた後は下のスクリプトが入れ替える */
+const rank = (k: string) => [...states].sort((a, b) => (k === "up" ? b.v[0] - a.v[0] : a.v[0] - b.v[0])).slice(0, 5);
+const t = ja
+  ? { pick: "年齢層", up: "増えた州", down: "減った州", less: "減った", more: "増えた", unit: "人口1,000人あたりの純移動", table: "50州の数字を表で見る", state: "州", src: "2024年の1年間。純移動は、ほかの州から来た人の数から、ほかの州へ出た人の数を引いた値です。出典：米国国勢調査局 American Community Survey 2024年（1年推計）をもとに筆者が計算。" }
+  : { pick: "Age group", up: "Largest gains", down: "Largest losses", less: "Lost people", more: "Gained people", unit: "Net migration per 1,000 residents", table: "See all 50 states as a table", state: "State", src: "One year, 2024. Net migration is people arriving from other states minus people leaving for other states. Source: my calculation from the U.S. Census Bureau, American Community Survey 2024 1-year estimates." };
+---
+
+<div class="tm" data-tm>
+  <div class="tm-tabs up" role="radiogroup" aria-label={t.pick}>
+    <i class="tm-mark" aria-hidden="true"></i>
+    {ages.map((a, i) => <button type="button" role="radio" aria-checked={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} data-age={i}>{a}</button>)}
+  </div>
+  <div class="tm-body">
+    <div>
+      <div class="tm-grid up" aria-hidden="true">
+        {states.map((s) => <div class="tm-tile" data-b={bin(s.v[0])} data-id={s.id} data-name={s.name} data-v={s.v.join(",")} style={`grid-area:${s.y + 1}/${s.x + 1};--w:${((s.x + s.y) * 0.022).toFixed(3)}s`}><b>{s.id}</b><span>{fmt(s.v[0])}</span></div>)}
+      </div>
+      <div class="tm-legend up">
+        <span>{t.less}</span><i data-b="-3"></i><i data-b="-2"></i><i data-b="-1"></i><i data-b="0"></i><i data-b="1"></i><i data-b="2"></i><i data-b="3"></i><span>{t.more}</span>
+        <small>{t.unit}</small>
+      </div>
+    </div>
+    <div class="tm-side" aria-live="polite">
+      {[["up", t.up], ["down", t.down]].map(([k, label]) => <div class="up"><h4>{label}</h4><ol data-rank={k}>{rank(k).map((s) => <li><span>{s.name}</span><b>{fmt(s.v[0])}</b></li>)}</ol></div>)}
+    </div>
+  </div>
+  <div class="tm-tip" role="status" hidden></div>
+  <details class="tm-table"><summary>{t.table}</summary>
+    <div data-lenis-prevent tabindex="0" role="region" aria-label={t.table}><table><thead><tr><th scope="col">{t.state}</th>{ages.map((a) => <th scope="col">{a}</th>)}</tr></thead>
+      <tbody>{[...states].sort((a, b) => names[a.id][0].localeCompare(names[b.id][0])).map((s) => <tr><th scope="row">{s.name}</th>{s.v.map((v) => <td>{fmt(v)}</td>)}</tr>)}</tbody></table></div>
+  </details>
+  <p class="mt-5 text-sm leading-relaxed text-neutral-500">{t.src}</p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-tm]")!;
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-age]")];
+  const mark = root.querySelector<HTMLElement>(".tm-mark")!;
+  const tip = root.querySelector<HTMLElement>(".tm-tip")!;
+  const tiles = [...root.querySelectorAll<HTMLElement>(".tm-tile")].map((el) => ({ el, out: el.querySelector("span")!, name: el.dataset.name!, v: el.dataset.v!.split(",").map(Number) }));
+  const bin = (v: number) => (Math.abs(v) < 2 ? 0 : Math.sign(v) * (Math.abs(v) < 7 ? 1 : Math.abs(v) < 15 ? 2 : 3));
+  const fmt = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
+  let age = 0;
+  const place = () => { const b = tabs[age]; mark.style.width = `${b.offsetWidth}px`; mark.style.transform = `translateX(${b.offsetLeft}px)`; };
+  const reveal = () => { const b = tabs[age], w = b.parentElement!; w.scrollTo({ left: b.offsetLeft - (w.clientWidth - b.offsetWidth) / 2, behavior: "smooth" }); };
+  const set = (i: number, focus = false) => {
+    age = (i + tabs.length) % tabs.length;
+    tabs.forEach((b, k) => { b.setAttribute("aria-checked", String(k === age)); b.tabIndex = k === age ? 0 : -1; });
+    if (focus) tabs[age].focus({ preventScroll: true });
+    place();
+    reveal();
+    tiles.forEach((t) => { t.el.dataset.b = String(bin(t.v[age])); t.out.textContent = fmt(t.v[age]); });
+    const sorted = [...tiles].sort((a, b) => b.v[age] - a.v[age]);
+    for (const [k, list] of [["up", sorted.slice(0, 5)], ["down", sorted.slice(-5).reverse()]] as const) {
+      root.querySelector(`[data-rank="${k}"]`)!.replaceChildren(...list.map((t) => { const li = document.createElement("li"); const a = document.createElement("span"); const b = document.createElement("b"); a.textContent = t.name; b.textContent = fmt(t.v[age]); li.append(a, b); return li; }));
+    }
+    tip.hidden = true;
+  };
+  tabs.forEach((b, i) => {
+    b.addEventListener("click", () => set(i));
+    b.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); set(age + d, true); } });
+  });
+  tiles.forEach((t) => {
+    const show = () => { tip.textContent = `${t.name} ${fmt(t.v[age])}`; tip.hidden = false; const r = t.el.getBoundingClientRect(), o = root.getBoundingClientRect(); const half = tip.offsetWidth / 2; tip.style.left = `${Math.min(o.width - half, Math.max(half, r.left - o.left + r.width / 2))}px`; tip.style.top = `${r.top - o.top - 10}px`; };
+    t.el.addEventListener("pointerenter", show); t.el.addEventListener("click", show); t.el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") tip.hidden = true; });
+  });
+  set(0);
+  new ResizeObserver(place).observe(root);
+</script>
